@@ -1,8 +1,8 @@
-# robot-arm-control — how much does a controller gain from knowing the physics?
+# robot-arm-control
 
 ![tests](https://github.com/tunassahin/robot-arm-control/actions/workflows/tests.yml/badge.svg)
 
-A two-link robot arm **from scratch**: kinematics, rigid-body dynamics, planned motions and five controllers, from a plain PD loop on each joint to computed-torque control. The simulated controller runs at a fixed rate with limited torque, as on a real drive, and it can be given a **wrong model** of the arm, because in practice the payload is never exactly what the controller thinks.
+How much does a controller gain from knowing the physics of the arm? This is a simulated two-link robot arm with five controllers, from a plain PD loop on each joint to computed-torque control. They run at a fixed rate with limited torque, as on a real drive. You can also give the controller a wrong model of the arm, for example with a payload it doesn't know about.
 
 No dependencies. Try it in the browser at [tunasahin.com/projects/robot-arm-control](https://tunasahin.com/projects/robot-arm-control/): tap a point, watch the arm go there, change the gains. The page runs a line-by-line JavaScript port of this library.
 
@@ -25,7 +25,7 @@ A 0.40 + 0.30 m arm (3 + 2 kg) in a vertical plane carries 1.5 kg along a straig
 | computed torque | not known | 95 mm | **84 mm** | never |
 | **computed torque + integral** | not known | **72 mm** | 0.99 mm | 1.5 s |
 
-**A model makes the tracking error 250 times smaller, as long as the model is right.** With 1.5 kg it doesn't know about, the same computed-torque controller stops 84 mm away from its target and stays there. An integral term removes the error at rest, but slowly: it can only correct what it has already seen. For fast moves, telling the controller what is in the gripper is worth more than any gain.
+The model makes the tracking error 250 times smaller, as long as it is right. With 1.5 kg it doesn't know about, the same computed-torque controller stops 84 mm away from its target and stays there. An integral term removes the error at rest, but slowly: it can only correct what it has already seen. For fast moves, telling the controller what is in the gripper is worth more than any gain.
 
 ## What's inside
 
@@ -40,10 +40,10 @@ M(q) q̈ + C(q, q̇) q̇ + G(q) + friction = τ. Computed torque chooses τ = M(
 
 ## Verification (tests)
 
-- The equations of motion match **Lagrange's equation differentiated numerically**, for 40 random arms and states. The Lagrangian in the test is written from the velocities of the bodies and doesn't use the mass matrix.
+- The equations of motion match Lagrange's equation differentiated numerically, for 40 random arms and states. The Lagrangian in the test is written from the velocities of the bodies and doesn't use the mass matrix.
 - Ṁ − 2C is skew-symmetric, the mass matrix is positive definite, forward and inverse dynamics undo each other.
 - A free swing without friction keeps its energy (error below 2·10⁻⁵ J in 5 s, about 20 J exchanged); friction only takes energy out; halving the step divides the integration error by 16.
-- Small swings around the hanging arm come back after exactly one period of the **linearised arm's two natural modes**.
+- Small swings around the hanging arm come back after exactly one period of the linearised arm's two natural modes.
 - Inverse kinematics undoes forward kinematics on 300 random arms; the Jacobian matches finite differences; the planned speeds and accelerations are the derivatives of the planned position.
 - A PD loop sags by gravity torque ÷ stiffness, to 10⁻⁶. With the right model, the computed-torque error decays as (1 + ωt)e^(−ωt), the closed form.
 - The remaining 0.19 mm comes from the 1 ms control period: the error halves when the rate doubles. At 40 Hz a 60 rad/s loop never comes to rest.
